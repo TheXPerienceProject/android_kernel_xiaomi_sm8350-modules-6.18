@@ -102,6 +102,7 @@ seeds = ([ "bootlog.ko" ] if os.environ.get("WITH_BOOTLOG", "1") == "1" else [])
     "clk-rpmh.ko",
     "qcom_rpmh.ko",
     "rpmh-regulator.ko",
+    "refgen.ko",
     "spmi-pmic-arb.ko",
     "qcom-spmi-pmic.ko",
     "qcom-pon.ko",
