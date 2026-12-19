@@ -26,22 +26,37 @@ if [ ! -d "$MOD_STAGE" ] || [ -z "$(ls -A "$MOD_STAGE"/*.ko 2>/dev/null)" ]; the
     exit 1
 fi
 
+unpack_rd() {
+    local img="$1" out="$2" fmt
+    fmt="$(file -b "$img")"
+    case "$fmt" in
+        *gzip*) (cd "$out" && gzip -dc "$img" | cpio -id --quiet); echo gzip ;;
+        *LZ4*)  (cd "$out" && lz4 -dc "$img" | cpio -id --quiet); echo lz4 ;;
+        *Zstandard*) (cd "$out" && zstd -dc "$img" | cpio -id --quiet); echo zstd ;;
+        *cpio*) (cd "$out" && cpio -id --quiet < "$img"); echo raw ;;
+        *) echo "ERROR: Unsupported ramdisk format: $fmt" >&2; return 1 ;;
+    esac
+}
+
+pack_rd() {
+    local dir="$1" type="$2" out="$3"
+    case "$type" in
+        gzip) (cd "$dir" && find . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet) | gzip -n -9 > "$out" ;;
+        lz4)  (cd "$dir" && find . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet) | lz4 -l -12 --favor-decSpeed -q > "$out" ;;
+        zstd) (cd "$dir" && find . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet) | zstd -q -19 > "$out" ;;
+        raw)  (cd "$dir" && find . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet) > "$out" ;;
+    esac
+}
+
 rm -rf "$W"
-mkdir -p "$W/rd" "$W/b" "$W/vb"
+mkdir -p "$W/rd" "$W/vrd" "$W/b" "$W/vb"
 
 # 1. dtbo-lisa618.img
 $MKDTBO create "$W/dtbo-lisa618.img" --page_size=4096 "$ODT/lisa-overlay.dtbo"
 
 # 2. boot-lisa618.img (6.18 Image + 6.18 modules in /lib/modules/<release>)
 $UNPACK --boot_img "$BOOT" --out "$W/b" >/dev/null
-RD_FMT="$(file -b "$W/b/ramdisk")"
-case "$RD_FMT" in
-    *gzip*) RD_TYPE=gzip; (cd "$W/rd" && gzip -dc "$W/b/ramdisk" | cpio -id --quiet) ;;
-    *LZ4*)  RD_TYPE=lz4;  (cd "$W/rd" && lz4 -dc "$W/b/ramdisk" | cpio -id --quiet) ;;
-    *Zstandard*) RD_TYPE=zstd; (cd "$W/rd" && zstd -dc "$W/b/ramdisk" | cpio -id --quiet) ;;
-    *cpio*) RD_TYPE=raw;  (cd "$W/rd" && cpio -id --quiet < "$W/b/ramdisk") ;;
-    *) echo "ERROR: Unsupported ramdisk format: $RD_FMT" >&2; exit 1 ;;
-esac
+RD_TYPE="$(unpack_rd "$W/b/ramdisk" "$W/rd")"
 
 if [ -f "$W/rd/init.real" ]; then
     rm -f "$W/rd/init" "$W/rd/kernelsu.ko" "$W/rd/ksu_config"
@@ -184,12 +199,7 @@ PY
 
 depmod -b "$W/rd" "$REL" 2>/dev/null || true
 
-case "$RD_TYPE" in
-    gzip) (cd "$W/rd" && find . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet) | gzip -n -9 > "$W/ramdisk.packed" ;;
-    lz4)  (cd "$W/rd" && find . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet) | lz4 -l -12 --favor-decSpeed -q > "$W/ramdisk.packed" ;;
-    zstd) (cd "$W/rd" && find . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet) | zstd -q -19 > "$W/ramdisk.packed" ;;
-    raw)  (cd "$W/rd" && find . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet) > "$W/ramdisk.packed" ;;
-esac
+pack_rd "$W/rd" "$RD_TYPE" "$W/ramdisk.packed"
 
 BARGS="$($UNPACK --boot_img "$BOOT" --out "$W/b" --format=mkbootimg)"
 eval "set -- $BARGS"
@@ -204,13 +214,21 @@ while [ $# -gt 0 ]; do
 done
 $MKBOOT "${bargs[@]}" --cmdline "$BOOTARGS" --output "$W/boot-lisa618.img"
 
-# 3. vendor_boot-lisa618.img (replace dtb with 6.18 yupik.dtb)
+# 3. vendor_boot-lisa618.img (replace dtb with 6.18 yupik.dtb, strip stale 5.4 modules)
 VARGS="$($UNPACK --boot_img "$VBOOT" --out "$W/vb" --format=mkbootimg)"
+VRD_IMG=""
+if [ -f "$W/vb/vendor_ramdisk" ]; then
+    VRD_TYPE="$(unpack_rd "$W/vb/vendor_ramdisk" "$W/vrd")"
+    rm -rf "$W/vrd/lib/modules"
+    pack_rd "$W/vrd" "$VRD_TYPE" "$W/vendor_ramdisk.packed"
+    VRD_IMG="$W/vendor_ramdisk.packed"
+fi
 eval "set -- $VARGS"
 vargs=()
 while [ $# -gt 0 ]; do
     case "$1" in
         --dtb) vargs+=("$1" "$ODT/yupik.dtb"); shift 2 ;;
+        --vendor_ramdisk) [ -n "$VRD_IMG" ] && vargs+=("$1" "$VRD_IMG") || vargs+=("$1" "$2"); shift 2 ;;
         --vendor_cmdline) vargs+=("$1" "$2 $BOOTARGS"); shift 2 ;;
         --output|-o) shift 2 ;;
         *) vargs+=("$1"); shift ;;
