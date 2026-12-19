@@ -63,12 +63,15 @@ else
 fi
 depmod -b "$W/rd" "$REL" 2>/dev/null || true
 
-# Build deterministic modules.load (ufs-qcom first, skip debug/unused modules)
+# Build deterministic modules.load (ufs-qcom first, then in-tree modules.order, then remaining .ko)
 {
     echo "ufs-qcom.ko"
-    find "$MD" -maxdepth 1 -name '*.ko' -printf '%f\n' | sort | \
-        grep -vxE 'ufs-qcom\.ko|testguard\.ko|logcap\.ko|bootlog\.ko|tz_log_dlkm\.ko|qcom_lpm\.ko|coresight.*\.ko|qcom_wdt_core\.ko|qcom_soc_wdt\.ko' || true
-} | awk '!seen[$0]++' > "$MD/modules.load"
+    if [ -f "$O/modules.order" ]; then
+        sed 's|.*/||' "$O/modules.order"
+    fi
+    find "$MD" -maxdepth 1 -name '*.ko' -printf '%f\n' | sort
+} | grep -vxE 'testguard\.ko|logcap\.ko|bootlog\.ko|tz_log_dlkm\.ko|qcom_lpm\.ko|coresight.*\.ko|qcom_wdt_core\.ko|qcom_soc_wdt\.ko' | \
+    awk '!seen[$0]++' | while read -r m; do [ -f "$MD/$m" ] && echo "$m"; done > "$MD/modules.load"
 
 case "$RD_TYPE" in
     gzip) (cd "$W/rd" && find . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet) | gzip -n -9 > "$W/ramdisk.packed" ;;
