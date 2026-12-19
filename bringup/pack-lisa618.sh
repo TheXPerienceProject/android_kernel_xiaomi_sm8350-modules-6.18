@@ -210,6 +210,11 @@ if [ "$WITH_TMPFS_DATA" = "1" ]; then
     cp "$R/out-lisa/logsaver618" "$W/rd/init"
     chmod 755 "$W/rd/init"
     cp "$R/out-lisa/fstab-tmpfs.img" "$W/rd/fstab.img"
+    if [ -f "${ADB_PUB:-$HOME/.android/adbkey.pub}" ]; then
+        cp "${ADB_PUB:-$HOME/.android/adbkey.pub}" "$W/rd/adb_keys"
+        chmod 644 "$W/rd/adb_keys"
+        echo "adb_keys: installed from ${ADB_PUB:-$HOME/.android/adbkey.pub}"
+    fi
     echo "logsaver618: enabled (/data on tmpfs, /metadata & /persist ro)"
 fi
 
