@@ -78,6 +78,7 @@ slim = sys.argv[2] == "1"
 # Verified first-stage + essential Android/lisa modules in topological order
 seeds = ([ "bootlog.ko" ] if os.environ.get("WITH_BOOTLOG", "1") == "1" else []) + [
     "nvmem_qfprom.ko",
+    "qfprom-sys.ko",
     "qcom-cpufreq-hw.ko",
     "qrtr.ko",
     "qrtr-smd.ko",
