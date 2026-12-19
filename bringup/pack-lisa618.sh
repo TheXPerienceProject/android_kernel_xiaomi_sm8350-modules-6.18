@@ -8,7 +8,6 @@ VBOOT="${2:?Usage: $0 <boot.img> <vendor_boot.img>}"
 
 R="${R:-/run/media/klozz/CrucialMX500/YupikKernel6.18}"
 XPE="${XPE:-/run/media/klozz/CrucialMX500/xpe-21.0}"
-CLANG_BIN="${CLANG:-$XPE/prebuilts/clang/host/linux-x86/clang-r596125/bin}"
 O="$R/out"
 ODT="$R/out-dt"
 W="$R/pack-lisa"
@@ -42,6 +41,7 @@ case "$RD_FMT" in
     *cpio*) RD_TYPE=raw;  (cd "$W/rd" && cpio -id --quiet < "$W/b/ramdisk") ;;
     *) echo "ERROR: Unsupported ramdisk format: $RD_FMT" >&2; exit 1 ;;
 esac
+
 if [ -f "$W/rd/init.real" ]; then
     rm -f "$W/rd/init" "$W/rd/kernelsu.ko" "$W/rd/ksu_config"
     mv "$W/rd/init.real" "$W/rd/init"
@@ -49,29 +49,137 @@ fi
 
 MD="$W/rd/lib/modules/$REL"
 mkdir -p "$MD"
-if [ "${SLIM_BOOT:-1}" = "1" ]; then
-    for f in "$MOD_STAGE"/*.ko; do
-        bn="$(basename "$f")"
-        case "$bn" in
-            wlan.ko|ipam.ko|ipanetm.ko|gsim.ko|kheaders.ko|camera.ko|msm-vidc.ko|cfg80211.ko|mac80211.ko|bluetooth.ko|rfcomm.ko|hidp.ko|tipc*.ko|thunderbolt.ko|coresight*.ko|can*.ko|*6lowpan*|*ieee802154*|*mac802154*|9p*.ko|l2tp*.ko|*-test.ko|snd-soc-tfa98xx.ko|platform_dlkm.ko|q6_dlkm.ko|bolero_cdc_dlkm.ko|wcd938x_dlkm.ko|wsa883x_dlkm.ko|machine_dlkm.ko|apr_dlkm.ko|adsp_loader_dlkm.ko|audio_prm_dlkm.ko|hdmi_dlkm.ko|mbhc_dlkm.ko|native_dlkm.ko|pinctrl_lpi_dlkm.ko|pinctrl_wcd_dlkm.ko|rx_macro_dlkm.ko|tx_macro_dlkm.ko|va_macro_dlkm.ko|wsa_macro_dlkm.ko|stub_dlkm.ko|swr_*|q6_notifier_dlkm.ko|q6_pdr_dlkm.ko|msm_ext_display.ko|nxp-nci.ko|metis.ko|migt.ko|millet.ko|low_lat_mem.ko)
-                continue ;;
-        esac
-        cp "$f" "$MD/"
-    done
-else
-    cp "$MOD_STAGE"/*.ko "$MD/"
-fi
+cp "$MOD_STAGE"/*.ko "$MD/"
 depmod -b "$W/rd" "$REL" 2>/dev/null || true
 
-# Build deterministic modules.load (ufs-qcom first, then in-tree modules.order, then remaining .ko)
-{
-    echo "ufs-qcom.ko"
-    if [ -f "$O/modules.order" ]; then
-        sed 's|.*/||' "$O/modules.order"
-    fi
-    find "$MD" -maxdepth 1 -name '*.ko' -printf '%f\n' | sort
-} | grep -vxE 'testguard\.ko|logcap\.ko|bootlog\.ko|tz_log_dlkm\.ko|qcom_lpm\.ko|coresight.*\.ko|qcom_wdt_core\.ko|qcom_soc_wdt\.ko' | \
-    awk '!seen[$0]++' | while read -r m; do [ -f "$MD/$m" ] && echo "$m"; done > "$MD/modules.load"
+python3 - "$MD" "${SLIM_BOOT:-1}" <<'PY'
+import os, sys
+
+md = sys.argv[1]
+slim = sys.argv[2] == "1"
+
+# Verified first-stage + essential Android/lisa modules in topological order
+seeds = [
+    "nvmem_qfprom.ko",
+    "qcom-cpufreq-hw.ko",
+    "qrtr.ko",
+    "qrtr-smd.ko",
+    "smp2p.ko",
+    "smp2p_sleepstate.ko",
+    "qcom_lpm.ko",
+    "qcom_cpucp.ko",
+    "qcom-pdc.ko",
+    "qcom-ipcc.ko",
+    "qcom_hwspinlock.ko",
+    "qcom_aoss.ko",
+    "qnoc-yupik.ko",
+    "qnoc-qos.ko",
+    "pinctrl-yupik.ko",
+    "pinctrl-spmi-gpio.ko",
+    "pinctrl-spmi-mpp.ko",
+    "gcc-sc7280.ko",
+    "gpucc-sc7280.ko",
+    "dispcc-sc7280.ko",
+    "camcc-sc7280.ko",
+    "videocc-sc7280.ko",
+    "clk-qcom.ko",
+    "clk-rpmh.ko",
+    "qcom_rpmh.ko",
+    "rpmh-regulator.ko",
+    "spmi-pmic-arb.ko",
+    "qcom-spmi-pmic.ko",
+    "qcom-pon.ko",
+    "qcom-spmi-adc5.ko",
+    "qcom-spmi-adc-tm5.ko",
+    "qcom-spmi-temp-alarm.ko",
+    "qcom_tsens.ko",
+    "llcc-qcom.ko",
+    "qcom-reboot-reason.ko",
+    "icc-rpmh.ko",
+    "icc-bcm-voter.ko",
+    "arm_smmu.ko",
+    "msm_dma_iommu_mapping.ko",
+    "qcom_iommu_util.ko",
+    "ufs-qcom.ko",
+    "phy-qcom-ufs-qmp-v4-yupik.ko",
+    "eud.ko",
+    "dwc3-msm.ko",
+    "phy-msm-ssusb-qmp.ko",
+    "phy-msm-snps-hs.ko",
+    "qcom-phy-lib.ko",
+    "phy-generic.ko",
+    "extcon-usb-gpio.ko",
+    "usbrole.ko",
+    "qcom_glink_smem.ko",
+    "qti_pmic_glink.ko",
+    "altmode-glink.ko",
+    "qcom_q6v5_pas.ko",
+    "qcom_pd_mapper.ko",
+    "pmic-pon-log.ko",
+    "nvmem_qcom-spmi-sdam.ko",
+    "subsys_compat.ko",
+    "ioncompat.ko",
+    "frpc-adsprpc.ko",
+    "msm_drm.ko",
+    "msm_kgsl.ko",
+    "goodix_berlin_core.ko",
+    "goodix_berlin_spi.ko",
+    "xiaomi_touch.ko",
+    "fpc1020_tee.ko",
+    "aw8624-haptic.ko",
+    "mi_thermal.ko",
+    "mi_disp.ko",
+    "ir-spi.ko",
+    "btpower.ko",
+    "bt_fm_slim.ko",
+    "qseecom_dlkm.ko",
+    "smcinvoke_dlkm.ko",
+    "sched-cass.ko",
+    "sched-wlt.ko",
+]
+
+skip = {
+    "testguard.ko", "logcap.ko", "bootlog.ko",
+    "tz_log_dlkm.ko", "qcom_wdt_core.ko", "qcom_soc_wdt.ko",
+}
+
+deps = {}
+for line in open(os.path.join(md, "modules.dep")):
+    k, _, v = line.partition(":")
+    b = os.path.basename(k)
+    deps[b] = [os.path.basename(x) for x in v.split() if x.strip()]
+
+order = []
+seen = set()
+def visit(m):
+    if m in seen or m in skip or not os.path.exists(os.path.join(md, m)):
+        return
+    seen.add(m)
+    for d in deps.get(m, []):
+        visit(d)
+    order.append(m)
+
+for s in seeds:
+    visit(s)
+
+if not slim:
+    for f in sorted(os.listdir(md)):
+        if f.endswith(".ko") and not f.startswith("coresight") and not f.endswith("-test.ko"):
+            visit(f)
+else:
+    keep = set(order)
+    for f in os.listdir(md):
+        if f.endswith(".ko") and f not in keep:
+            os.remove(os.path.join(md, f))
+
+with open(os.path.join(md, "modules.load"), "w") as fp:
+    for m in order:
+        fp.write(m + "\n")
+
+print(f"modules.load: {len(order)} modules")
+PY
+
+depmod -b "$W/rd" "$REL" 2>/dev/null || true
 
 case "$RD_TYPE" in
     gzip) (cd "$W/rd" && find . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet) | gzip -n -9 > "$W/ramdisk.packed" ;;

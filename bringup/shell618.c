@@ -1078,9 +1078,8 @@ int main(void)
 					*nl++ = 0;
 				if (strstr(ln, "shell618"))
 					continue;
-				if (strstr(ln, "smem") || strstr(ln, "SMEM") || strstr(ln, "ufs") ||
-				    strstr(ln, "hwlock") || strstr(ln, "hwspin") || strstr(ln, "phy") ||
-				    strstr(ln, "1d84000") || strstr(ln, "mutex")) {
+				if (strstr(ln, "rpmh") || strstr(ln, "18200000") || strstr(ln, "af20000") ||
+				    strstr(ln, "tcs") || strstr(ln, "pdc") || strstr(ln, "gcc")) {
 					klog("LOG%s\n", strchr(ln, ']') ? strchr(ln, ']') + 1 : ln);
 					shown++;
 				}
