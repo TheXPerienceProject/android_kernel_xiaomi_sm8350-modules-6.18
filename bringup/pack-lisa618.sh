@@ -19,6 +19,7 @@ MKDTBO="python3 $XPE/system/libufdt/utils/src/mkdtboimg.py"
 
 REL="$(cat "$O/include/config/kernel.release")"
 BOOTARGS="${BOOTARGS:-panic=5 printk.devkmsg=on deferred_probe_timeout=-1 iommu.strict=1 androidboot.selinux=permissive}"
+export WITH_BOOTLOG="${WITH_BOOTLOG:-1}"
 
 if [ ! -d "$MOD_STAGE" ] || [ -z "$(ls -A "$MOD_STAGE"/*.ko 2>/dev/null)" ]; then
     echo "ERROR: $MOD_STAGE has no .ko modules. Stage modules first." >&2
@@ -59,7 +60,7 @@ md = sys.argv[1]
 slim = sys.argv[2] == "1"
 
 # Verified first-stage + essential Android/lisa modules in topological order
-seeds = [
+seeds = ([ "bootlog.ko" ] if os.environ.get("WITH_BOOTLOG", "1") == "1" else []) + [
     "nvmem_qfprom.ko",
     "qcom-cpufreq-hw.ko",
     "qrtr.ko",
@@ -139,9 +140,11 @@ seeds = [
 ]
 
 skip = {
-    "testguard.ko", "logcap.ko", "bootlog.ko",
+    "testguard.ko", "logcap.ko",
     "tz_log_dlkm.ko", "qcom_wdt_core.ko", "qcom_soc_wdt.ko",
 }
+if os.environ.get("WITH_BOOTLOG", "1") != "1":
+    skip.add("bootlog.ko")
 
 deps = {}
 for line in open(os.path.join(md, "modules.dep")):
