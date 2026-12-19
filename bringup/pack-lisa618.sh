@@ -49,7 +49,18 @@ fi
 
 MD="$W/rd/lib/modules/$REL"
 mkdir -p "$MD"
-cp "$MOD_STAGE"/*.ko "$MD/"
+if [ "${SLIM_BOOT:-1}" = "1" ]; then
+    for f in "$MOD_STAGE"/*.ko; do
+        bn="$(basename "$f")"
+        case "$bn" in
+            wlan.ko|ipam.ko|ipanetm.ko|gsim.ko|kheaders.ko|camera.ko|msm-vidc.ko|cfg80211.ko|mac80211.ko|bluetooth.ko|rfcomm.ko|hidp.ko|tipc*.ko|thunderbolt.ko|coresight*.ko|can*.ko|*6lowpan*|*ieee802154*|*mac802154*|9p*.ko|l2tp*.ko|*-test.ko|snd-soc-tfa98xx.ko|platform_dlkm.ko|q6_dlkm.ko|bolero_cdc_dlkm.ko|wcd938x_dlkm.ko|wsa883x_dlkm.ko|machine_dlkm.ko|apr_dlkm.ko|adsp_loader_dlkm.ko|audio_prm_dlkm.ko|hdmi_dlkm.ko|mbhc_dlkm.ko|native_dlkm.ko|pinctrl_lpi_dlkm.ko|pinctrl_wcd_dlkm.ko|rx_macro_dlkm.ko|tx_macro_dlkm.ko|va_macro_dlkm.ko|wsa_macro_dlkm.ko|stub_dlkm.ko|swr_*|q6_notifier_dlkm.ko|q6_pdr_dlkm.ko|msm_ext_display.ko|nxp-nci.ko|metis.ko|migt.ko|millet.ko|low_lat_mem.ko)
+                continue ;;
+        esac
+        cp "$f" "$MD/"
+    done
+else
+    cp "$MOD_STAGE"/*.ko "$MD/"
+fi
 depmod -b "$W/rd" "$REL" 2>/dev/null || true
 
 # Build deterministic modules.load (ufs-qcom first, skip debug/unused modules)
@@ -86,7 +97,7 @@ vargs=()
 while [ $# -gt 0 ]; do
     case "$1" in
         --dtb) vargs+=("$1" "$ODT/yupik.dtb"); shift 2 ;;
-        --vendor_cmdline) vargs+=("$1" "$BOOTARGS"); shift 2 ;;
+        --vendor_cmdline) vargs+=("$1" "$2 $BOOTARGS"); shift 2 ;;
         --output|-o) shift 2 ;;
         *) vargs+=("$1"); shift ;;
     esac
