@@ -34,7 +34,14 @@ $MKDTBO create "$W/dtbo-lisa618.img" --page_size=4096 "$ODT/lisa-overlay.dtbo"
 
 # 2. boot-lisa618.img (6.18 Image + 6.18 modules in /lib/modules/<release>)
 $UNPACK --boot_img "$BOOT" --out "$W/b" >/dev/null
-(cd "$W/rd" && lz4 -dc "$W/b/ramdisk" | cpio -id --quiet)
+RD_FMT="$(file -b "$W/b/ramdisk")"
+case "$RD_FMT" in
+    *gzip*) RD_TYPE=gzip; (cd "$W/rd" && gzip -dc "$W/b/ramdisk" | cpio -id --quiet) ;;
+    *LZ4*)  RD_TYPE=lz4;  (cd "$W/rd" && lz4 -dc "$W/b/ramdisk" | cpio -id --quiet) ;;
+    *Zstandard*) RD_TYPE=zstd; (cd "$W/rd" && zstd -dc "$W/b/ramdisk" | cpio -id --quiet) ;;
+    *cpio*) RD_TYPE=raw;  (cd "$W/rd" && cpio -id --quiet < "$W/b/ramdisk") ;;
+    *) echo "ERROR: Unsupported ramdisk format: $RD_FMT" >&2; exit 1 ;;
+esac
 if [ -f "$W/rd/init.real" ]; then
     rm -f "$W/rd/init" "$W/rd/kernelsu.ko" "$W/rd/ksu_config"
     mv "$W/rd/init.real" "$W/rd/init"
@@ -52,8 +59,12 @@ depmod -b "$W/rd" "$REL" 2>/dev/null || true
         grep -vxE 'ufs-qcom\.ko|testguard\.ko|logcap\.ko|bootlog\.ko|tz_log_dlkm\.ko|qcom_lpm\.ko|coresight.*\.ko|qcom_wdt_core\.ko|qcom_soc_wdt\.ko' || true
 } | awk '!seen[$0]++' > "$MD/modules.load"
 
-(cd "$W/rd" && find . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet) | \
-    lz4 -l -12 --favor-decSpeed -q > "$W/ramdisk.lz4"
+case "$RD_TYPE" in
+    gzip) (cd "$W/rd" && find . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet) | gzip -n -9 > "$W/ramdisk.packed" ;;
+    lz4)  (cd "$W/rd" && find . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet) | lz4 -l -12 --favor-decSpeed -q > "$W/ramdisk.packed" ;;
+    zstd) (cd "$W/rd" && find . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet) | zstd -q -19 > "$W/ramdisk.packed" ;;
+    raw)  (cd "$W/rd" && find . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet) > "$W/ramdisk.packed" ;;
+esac
 
 BARGS="$($UNPACK --boot_img "$BOOT" --out "$W/b" --format=mkbootimg)"
 eval "set -- $BARGS"
@@ -61,7 +72,7 @@ bargs=()
 while [ $# -gt 0 ]; do
     case "$1" in
         --kernel) bargs+=("$1" "$O/arch/arm64/boot/Image"); shift 2 ;;
-        --ramdisk) bargs+=("$1" "$W/ramdisk.lz4"); shift 2 ;;
+        --ramdisk) bargs+=("$1" "$W/ramdisk.packed"); shift 2 ;;
         --cmdline|--output|-o) shift 2 ;;
         *) bargs+=("$1"); shift ;;
     esac
@@ -80,6 +91,6 @@ while [ $# -gt 0 ]; do
         *) vargs+=("$1"); shift ;;
     esac
 done
-$MKBOOT "${vargs[@]}" --output "$W/vendor_boot-lisa618.img"
+$MKBOOT "${vargs[@]}" --vendor_boot "$W/vendor_boot-lisa618.img"
 
 ls -lh "$W/boot-lisa618.img" "$W/vendor_boot-lisa618.img" "$W/dtbo-lisa618.img"
