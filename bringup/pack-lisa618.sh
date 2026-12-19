@@ -89,6 +89,7 @@ seeds = ([ "bootlog.ko" ] if os.environ.get("WITH_BOOTLOG", "1") == "1" else [])
     "qcom-ipcc.ko",
     "qcom_hwspinlock.ko",
     "qcom_aoss.ko",
+    "msm_qmp.ko",
     "qnoc-yupik.ko",
     "qnoc-qos.ko",
     "pinctrl-yupik.ko",
