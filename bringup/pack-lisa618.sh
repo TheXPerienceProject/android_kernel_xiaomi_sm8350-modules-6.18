@@ -20,6 +20,7 @@ MKDTBO="python3 $XPE/system/libufdt/utils/src/mkdtboimg.py"
 REL="$(cat "$O/include/config/kernel.release")"
 BOOTARGS="${BOOTARGS:-panic=5 printk.devkmsg=on deferred_probe_timeout=-1 androidboot.selinux=permissive}"
 export WITH_BOOTLOG="${WITH_BOOTLOG:-1}"
+WITH_TMPFS_DATA="${WITH_TMPFS_DATA:-0}"
 
 if [ ! -d "$MOD_STAGE" ] || [ -z "$(ls -A "$MOD_STAGE"/*.ko 2>/dev/null)" ]; then
     echo "ERROR: $MOD_STAGE has no .ko modules. Stage modules first." >&2
@@ -201,6 +202,16 @@ print(f"modules.load: {len(order)} modules")
 PY
 
 depmod -b "$W/rd" "$REL" 2>/dev/null || true
+
+if [ "$WITH_TMPFS_DATA" = "1" ]; then
+    [ -f "$R/out-lisa/logsaver618" ] || { echo "ERROR: missing $R/out-lisa/logsaver618" >&2; exit 1; }
+    [ -f "$R/out-lisa/fstab-tmpfs.img" ] || { echo "ERROR: missing $R/out-lisa/fstab-tmpfs.img" >&2; exit 1; }
+    mv "$W/rd/init" "$W/rd/init.android"
+    cp "$R/out-lisa/logsaver618" "$W/rd/init"
+    chmod 755 "$W/rd/init"
+    cp "$R/out-lisa/fstab-tmpfs.img" "$W/rd/fstab.img"
+    echo "logsaver618: enabled (/data on tmpfs, /metadata & /persist ro)"
+fi
 
 pack_rd "$W/rd" "$RD_TYPE" "$W/ramdisk.packed"
 
