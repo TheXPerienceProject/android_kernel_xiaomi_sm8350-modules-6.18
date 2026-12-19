@@ -1,0 +1,3 @@
+ccflags-y += -I$(src)/inc -DCONFIG_SND_SOC_TFA98XX=1 -Wno-unused-function -Wno-unused-variable
+obj-m += snd-soc-tfa98xx.o
+snd-soc-tfa98xx-y := src/tfa98xx.o src/tfa_container.o src/tfa_dsp.o src/tfa_init.o
