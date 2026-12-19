@@ -18,7 +18,7 @@ MKBOOT="python3 $XPE/system/tools/mkbootimg/mkbootimg.py"
 MKDTBO="python3 $XPE/system/libufdt/utils/src/mkdtboimg.py"
 
 REL="$(cat "$O/include/config/kernel.release")"
-BOOTARGS="${BOOTARGS:-panic=5 printk.devkmsg=on deferred_probe_timeout=-1 iommu.strict=1 androidboot.selinux=permissive}"
+BOOTARGS="${BOOTARGS:-panic=5 printk.devkmsg=on deferred_probe_timeout=-1 androidboot.selinux=permissive}"
 export WITH_BOOTLOG="${WITH_BOOTLOG:-1}"
 
 if [ ! -d "$MOD_STAGE" ] || [ -z "$(ls -A "$MOD_STAGE"/*.ko 2>/dev/null)" ]; then
@@ -212,7 +212,7 @@ while [ $# -gt 0 ]; do
         *) bargs+=("$1"); shift ;;
     esac
 done
-$MKBOOT "${bargs[@]}" --cmdline "$BOOTARGS" --output "$W/boot-lisa618.img"
+$MKBOOT "${bargs[@]}" --cmdline "" --output "$W/boot-lisa618.img"
 
 # 3. vendor_boot-lisa618.img (replace dtb with 6.18 yupik.dtb, strip stale 5.4 modules)
 VARGS="$($UNPACK --boot_img "$VBOOT" --out "$W/vb" --format=mkbootimg)"
@@ -229,7 +229,13 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --dtb) vargs+=("$1" "$ODT/yupik.dtb"); shift 2 ;;
         --vendor_ramdisk) [ -n "$VRD_IMG" ] && vargs+=("$1" "$VRD_IMG") || vargs+=("$1" "$2"); shift 2 ;;
-        --vendor_cmdline) vargs+=("$1" "$2 $BOOTARGS"); shift 2 ;;
+        --vendor_cmdline)
+            VCMD="$(python3 -c 'import sys; drop=("video=","msm_rtb.","service_locator.","iptable_raw.","ip6table_raw."); seen=set(); out=[]
+for t in sys.argv[1].split():
+    if not t.startswith(drop) and t not in seen:
+        seen.add(t); out.append(t)
+print(" ".join(out))' "$2")"
+            vargs+=("$1" "$VCMD $BOOTARGS"); shift 2 ;;
         --output|-o) shift 2 ;;
         *) vargs+=("$1"); shift ;;
     esac
