@@ -1,0 +1,2 @@
+obj-m += aw8624-haptic.o
+aw8624-haptic-y := aw8624.o
