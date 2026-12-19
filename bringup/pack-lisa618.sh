@@ -134,6 +134,8 @@ seeds = ([ "bootlog.ko" ] if os.environ.get("WITH_BOOTLOG", "1") == "1" else [])
     "pmic-pon-log.ko",
     "nvmem_qcom-spmi-sdam.ko",
     "subsys_compat.ko",
+    "qcom_dma_heaps.ko",
+    "heap_mem_ext_v01.ko",
     "ioncompat.ko",
     "frpc-adsprpc.ko",
     "msm_drm.ko",
