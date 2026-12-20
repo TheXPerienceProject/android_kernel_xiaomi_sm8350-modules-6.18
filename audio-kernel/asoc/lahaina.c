@@ -7415,8 +7415,24 @@ static int msm_populate_dai_link_component_of_node(
 		    dai_link[i].num_codecs > 1 &&
 		    of_property_match_string(cdev->of_node,
 					     "asoc-codec-names",
-					     "aw88261-l") < 0)
-			dai_link[i].num_codecs = 1;
+					     "aw88261-l") < 0) {
+			struct device_node *tfa_np =
+				of_find_compatible_node(NULL, NULL, "tfa,tfa98xx");
+
+			if (tfa_np && dai_link[i].num_codecs >= 3) {
+				of_node_put(tfa_np);
+				dai_link[i].codecs[1].name = "tfa98xx.1-0034";
+				dai_link[i].codecs[1].dai_name = "tfa98xx-aif-1-34";
+				dai_link[i].codecs[1].of_node = NULL;
+				dai_link[i].codecs[2].name = "tfa98xx.1-0035";
+				dai_link[i].codecs[2].dai_name = "tfa98xx-aif-1-35";
+				dai_link[i].codecs[2].of_node = NULL;
+			} else {
+				if (tfa_np)
+					of_node_put(tfa_np);
+				dai_link[i].num_codecs = 1;
+			}
+		}
 	}
 
 	/* In multi-codec scenario, check if codecs are enabled for this platform */
