@@ -155,6 +155,7 @@ seeds = ([ "bootlog.ko" ] if os.environ.get("WITH_BOOTLOG", "1") == "1" else [])
     "mi_disp.ko",
     "ir-spi.ko",
     "btpower.ko",
+    "slim-qcom-ngd-ctrl.ko",
     "bt_fm_slim.ko",
     "qseecom_dlkm.ko",
     "smcinvoke_dlkm.ko",
