@@ -108,11 +108,6 @@ static int ashmem_mmap(struct file *file, struct vm_area_struct *vma)
 		goto out;
 	}
 
-	if ((vma->vm_flags & ~calc_vm_may_flags(asma->prot_mask)) &
-	    (VM_MAYREAD | VM_MAYWRITE | VM_MAYEXEC)) {
-		ret = -EPERM;
-		goto out;
-	}
 	if ((vma->vm_flags & ~calc_vm_prot_bits_mask(asma->prot_mask)) &
 	    (VM_READ | VM_WRITE | VM_EXEC)) {
 		ret = -EPERM;

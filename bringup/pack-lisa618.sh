@@ -18,7 +18,7 @@ MKBOOT="python3 $XPE/system/tools/mkbootimg/mkbootimg.py"
 MKDTBO="python3 $XPE/system/libufdt/utils/src/mkdtboimg.py"
 
 REL="$(cat "$O/include/config/kernel.release")"
-BOOTARGS="${BOOTARGS:-panic=5 printk.devkmsg=on deferred_probe_timeout=-1 androidboot.selinux=permissive audit=0}"
+BOOTARGS="${BOOTARGS:-panic=5 printk.devkmsg=on deferred_probe_timeout=-1 androidboot.selinux=permissive audit=0 clk_ignore_unused pd_ignore_unused}"
 export WITH_BOOTLOG="${WITH_BOOTLOG:-1}"
 WITH_TMPFS_DATA="${WITH_TMPFS_DATA:-0}"
 
