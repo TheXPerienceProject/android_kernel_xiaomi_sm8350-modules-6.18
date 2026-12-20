@@ -109,6 +109,7 @@ seeds = ([ "bootlog.ko" ] if os.environ.get("WITH_BOOTLOG", "1") == "1" else [])
     "spmi-pmic-arb.ko",
     "qcom-spmi-pmic.ko",
     "qcom-pon.ko",
+    "rtc-pm8xxx.ko",
     "qcom-spmi-adc5.ko",
     "qcom-spmi-adc-tm5.ko",
     "qcom-spmi-temp-alarm.ko",
