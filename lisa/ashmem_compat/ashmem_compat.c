@@ -44,6 +44,13 @@ struct ashmem_pin {
 #define ASHMEM_PURGE_ALL_CACHES	_IO(__ASHMEMIOC, 10)
 #define ASHMEM_GET_FILE_ID	_IOR(__ASHMEMIOC, 11, unsigned long)
 
+#ifdef CONFIG_COMPAT
+#include <linux/compat.h>
+#define COMPAT_ASHMEM_SET_SIZE		_IOW(__ASHMEMIOC, 3, compat_size_t)
+#define COMPAT_ASHMEM_SET_PROT_MASK	_IOW(__ASHMEMIOC, 5, compat_ulong_t)
+#define COMPAT_ASHMEM_GET_FILE_ID	_IOR(__ASHMEMIOC, 11, compat_ulong_t)
+#endif
+
 #define PROT_MASK		(PROT_EXEC | PROT_READ | PROT_WRITE)
 
 struct ashmem_area {
@@ -254,6 +261,27 @@ static long ashmem_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 	return ret;
 }
 
+#ifdef CONFIG_COMPAT
+static long compat_ashmem_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
+{
+	switch (cmd) {
+	case COMPAT_ASHMEM_SET_SIZE:
+		cmd = ASHMEM_SET_SIZE;
+		break;
+	case COMPAT_ASHMEM_SET_PROT_MASK:
+		cmd = ASHMEM_SET_PROT_MASK;
+		break;
+	case COMPAT_ASHMEM_GET_FILE_ID: {
+		struct ashmem_area *asma = file->private_data;
+		compat_ulong_t id = (compat_ulong_t)(unsigned long)asma;
+
+		return copy_to_user(compat_ptr(arg), &id, sizeof(id)) ? -EFAULT : 0;
+	}
+	}
+	return ashmem_ioctl(file, cmd, arg);
+}
+#endif
+
 static const struct file_operations ashmem_fops = {
 	.owner = THIS_MODULE,
 	.open = ashmem_open,
@@ -261,7 +289,9 @@ static const struct file_operations ashmem_fops = {
 	.mmap = ashmem_mmap,
 	.read_iter = ashmem_read_iter,
 	.unlocked_ioctl = ashmem_ioctl,
-	.compat_ioctl = ashmem_ioctl,
+#ifdef CONFIG_COMPAT
+	.compat_ioctl = compat_ashmem_ioctl,
+#endif
 };
 
 static struct miscdevice ashmem_misc = {
