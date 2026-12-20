@@ -185,6 +185,9 @@ seeds = ([ "bootlog.ko" ] if os.environ.get("WITH_BOOTLOG", "1") == "1" else [])
     "wcd937x_slave_dlkm.ko",
     "wcd938x_dlkm.ko",
     "wcd938x_slave_dlkm.ko",
+    "msm_gpi.ko",
+    "i2c-msm-geni.ko",
+    "i2c-dev.ko",
     "snd-soc-tfa98xx.ko",
     "machine_dlkm.ko",
 ]
