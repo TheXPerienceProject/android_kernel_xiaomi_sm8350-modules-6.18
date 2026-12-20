@@ -210,8 +210,6 @@ seeds = ([ "bootlog.ko" ] if os.environ.get("WITH_BOOTLOG", "1") == "1" else [])
     "hci_uart.ko",
     "msm-vidc.ko",
     "mem_buf.ko",
-    "zsmalloc.ko",
-    "zram.ko",
     "bwmon.ko",
     "memlat.ko",
     "msm_lmh_dcvs.ko",
