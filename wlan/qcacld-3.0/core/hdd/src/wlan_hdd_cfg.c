@@ -220,6 +220,10 @@ QDF_STATUS hdd_update_mac_config(struct hdd_context *hdd_ctx)
 	memset(mac_table, 0, sizeof(mac_table));
 	status = hdd_firmware_request_nowarn(&fw, WLAN_MAC_FILE,
 					     hdd_ctx->parent_dev);
+	if (status)
+		status = hdd_firmware_request_nowarn(&fw,
+						     "wlan/qca_cld/qca6750/wlan_mac.bin",
+						     hdd_ctx->parent_dev);
 	if (status) {
 		/*
 		 * request_firmware "fails" if the file is not found, which is a
