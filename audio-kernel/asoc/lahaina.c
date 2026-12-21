@@ -7440,8 +7440,11 @@ static int msm_populate_dai_link_component_of_node(
 		codecs_enabled = 0;
 		if (dai_link[i].num_codecs > 1) {
 			for (j = 0; j < dai_link[i].num_codecs; j++) {
-				if (!dai_link[i].codecs[j].of_node)
+				if (!dai_link[i].codecs[j].of_node) {
+					if (dai_link[i].codecs[j].name)
+						codecs_enabled++;
 					continue;
+				}
 
 				np = dai_link[i].codecs[j].of_node;
                                 if (!of_device_is_available(np)) {
