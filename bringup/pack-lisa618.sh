@@ -243,6 +243,7 @@ seeds = ([ "bootlog.ko" ] if os.environ.get("WITH_BOOTLOG", "1") == "1" else [])
     "glink_pkt.ko",
     "msm_sharedmem.ko",
     "msm_memshare.ko",
+    "tipc.ko",
     "gsim.ko",
     "rmnet_core.ko",
     "rmnet_ctl.ko",
