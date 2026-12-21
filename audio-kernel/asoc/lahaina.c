@@ -7441,7 +7441,9 @@ static int msm_populate_dai_link_component_of_node(
 		if (dai_link[i].num_codecs > 1) {
 			for (j = 0; j < dai_link[i].num_codecs; j++) {
 				if (!dai_link[i].codecs[j].of_node) {
-					if (dai_link[i].codecs[j].name)
+					if (dai_link[i].codecs[j].name &&
+					    !strncmp(dai_link[i].codecs[j].name,
+						     "tfa98xx.", 8))
 						codecs_enabled++;
 					continue;
 				}
