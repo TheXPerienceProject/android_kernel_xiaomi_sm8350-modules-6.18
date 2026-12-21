@@ -1,3 +1,4 @@
+#include <linux/i2c.h>
 // SPDX-License-Identifier: GPL-2.0-only
 /*
  * Copyright (c) 2016-2021, The Linux Foundation. All rights reserved.
@@ -7416,22 +7417,34 @@ static int msm_populate_dai_link_component_of_node(
 		    of_property_match_string(cdev->of_node,
 					     "asoc-codec-names",
 					     "aw88261-l") < 0) {
-			struct device_node *tfa_np =
-				of_find_compatible_node(NULL, NULL, "tfa,tfa98xx");
+			struct device_node *tfa_np = NULL;
+			int tfa_idx = 1;
 
-			if (tfa_np && dai_link[i].num_codecs >= 3) {
-				of_node_put(tfa_np);
-				dai_link[i].codecs[1].name = "tfa98xx.1-0034";
-				dai_link[i].codecs[1].dai_name = "tfa98xx-aif-1-34";
-				dai_link[i].codecs[1].of_node = NULL;
-				dai_link[i].codecs[2].name = "tfa98xx.1-0035";
-				dai_link[i].codecs[2].dai_name = "tfa98xx-aif-1-35";
-				dai_link[i].codecs[2].of_node = NULL;
-			} else {
-				if (tfa_np)
-					of_node_put(tfa_np);
-				dai_link[i].num_codecs = 1;
+			while (tfa_idx < dai_link[i].num_codecs &&
+			       (tfa_np = of_find_compatible_node(tfa_np, NULL,
+								 "tfa,tfa98xx"))) {
+				struct i2c_client *tfa_cl;
+
+				if (!of_device_is_available(tfa_np))
+					continue;
+				tfa_cl = of_find_i2c_device_by_node(tfa_np);
+				if (!tfa_cl)
+					continue;
+				dai_link[i].codecs[tfa_idx].of_node =
+					of_node_get(tfa_np);
+				dai_link[i].codecs[tfa_idx].name = NULL;
+				dai_link[i].codecs[tfa_idx].dai_name =
+					devm_kasprintf(cdev, GFP_KERNEL,
+						       "tfa98xx-aif-%d-%x",
+						       tfa_cl->adapter->nr,
+						       tfa_cl->addr);
+				put_device(&tfa_cl->dev);
+				tfa_idx++;
 			}
+			if (tfa_np)
+				of_node_put(tfa_np);
+			if (tfa_idx == 1)
+				dai_link[i].num_codecs = 1;
 		}
 	}
 
@@ -7440,13 +7453,8 @@ static int msm_populate_dai_link_component_of_node(
 		codecs_enabled = 0;
 		if (dai_link[i].num_codecs > 1) {
 			for (j = 0; j < dai_link[i].num_codecs; j++) {
-				if (!dai_link[i].codecs[j].of_node) {
-					if (dai_link[i].codecs[j].name &&
-					    !strncmp(dai_link[i].codecs[j].name,
-						     "tfa98xx.", 8))
-						codecs_enabled++;
+				if (!dai_link[i].codecs[j].of_node)
 					continue;
-				}
 
 				np = dai_link[i].codecs[j].of_node;
                                 if (!of_device_is_available(np)) {
