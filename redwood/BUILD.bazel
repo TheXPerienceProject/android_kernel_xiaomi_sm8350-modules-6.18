@@ -1,0 +1,195 @@
+# SPDX-License-Identifier: GPL-2.0
+
+load("//build/kernel/kleaf:kernel.bzl", "ddk_module", "kernel_module_group")
+
+package(
+    default_visibility = [
+        "//visibility:public",
+    ],
+)
+
+ddk_module(
+    name = "xiaomi_touch",
+    srcs = glob([
+        "xiaomitouch/*.c",
+        "xiaomitouch/*.h",
+    ]),
+    out = "xiaomi_touch.ko",
+    includes = ["xiaomitouch"],
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
+)
+
+ddk_module(
+    name = "btpower",
+    srcs = glob([
+        "btpower/*.c",
+        "btpower/*.h",
+    ]),
+    out = "btpower.ko",
+    includes = ["btpower"],
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
+)
+
+ddk_module(
+    name = "bt_fm_slim",
+    srcs = [
+        "btfmslim/btfm_slim.c",
+        "btfmslim/btfm_slim_codec.c",
+        "btfmslim/btfm_slim_slave.c",
+    ] + glob([
+        "btfmslim/*.h",
+        "btfmslim/include/**/*.h",
+    ]),
+    out = "bt_fm_slim.ko",
+    copts = ["-DCONFIG_BTFM_SLIM"],
+    includes = ["btfmslim/include"],
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    deps = [
+        ":btpower",
+        "//vendor/xiaomi/sm8350-kernel:all_headers",
+    ],
+)
+
+ddk_module(
+    name = "xiaomi_fp",
+    srcs = ["fingerprint/xiaomi_fp.c"] + glob(["fingerprint/*.h"], allow_empty = True),
+    out = "xiaomi_fp.ko",
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
+)
+
+ddk_module(
+    name = "ioncompat",
+    srcs = ["ioncompat/ioncompat.c"],
+    out = "ioncompat.ko",
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
+)
+
+ddk_module(
+    name = "mi_thermal",
+    srcs = glob([
+        "mithermal/*.c",
+        "mithermal/*.h",
+    ]),
+    out = "mi_thermal.ko",
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
+)
+
+ddk_module(
+    name = "subsys_compat",
+    srcs = ["subsys_compat/subsys_compat.c"],
+    out = "subsys_compat.ko",
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
+)
+
+ddk_module(
+    name = "usbrole",
+    srcs = ["usbrole/usbrole.c"],
+    out = "usbrole.ko",
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
+)
+
+ddk_module(
+    name = "frpc_adsprpc",
+    srcs = ["adsprpc/adsprpc.c"] + glob([
+        "adsprpc/*.h",
+        "adsprpc/trace/*.h",
+    ], allow_empty = True),
+    out = "frpc-adsprpc.ko",
+    copts = [
+        "-Wno-format",
+        "-fno-sanitize=bounds",
+    ],
+    includes = [
+        "adsprpc",
+        "adsprpc/trace",
+    ],
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
+)
+
+ddk_module(
+    name = "msm_vidc",
+    srcs = [
+        "video/msm/vidc/hfi_ar50_lt.c",
+        "video/msm/vidc/hfi_common.c",
+        "video/msm/vidc/hfi_iris2.c",
+        "video/msm/vidc/hfi_packetization.c",
+        "video/msm/vidc/hfi_response_handler.c",
+        "video/msm/vidc/msm_smem.c",
+        "video/msm/vidc/msm_v4l2_vidc.c",
+        "video/msm/vidc/msm_vdec.c",
+        "video/msm/vidc/msm_venc.c",
+        "video/msm/vidc/msm_vidc.c",
+        "video/msm/vidc/msm_vidc_buffer_calculations.c",
+        "video/msm/vidc/msm_vidc_bus_ar50lite.c",
+        "video/msm/vidc/msm_vidc_bus_iris2.c",
+        "video/msm/vidc/msm_vidc_clocks.c",
+        "video/msm/vidc/msm_vidc_common.c",
+        "video/msm/vidc/msm_vidc_debug.c",
+        "video/msm/vidc/msm_vidc_platform.c",
+        "video/msm/vidc/msm_vidc_res_parse.c",
+        "video/msm/vidc/vidc_612.c",
+        "video/msm/vidc/vidc_hfi.c",
+    ] + glob([
+        "video/msm/vidc/*.h",
+        "video/include/**/*.h",
+        "video/config/*.h",
+    ], allow_empty = True),
+    out = "msm-vidc.ko",
+    copts = [
+        "-include",
+        "video/config/konavidconf.h",
+        "-D__NO_FORTIFY",
+        "-Wno-format",
+        "-Wno-array-bounds",
+        "-fno-sanitize=bounds",
+    ],
+    includes = [
+        "video/msm/vidc",
+        "video/include",
+        "video/include/uapi",
+    ],
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
+)
+
+ddk_module(
+    name = "sched_cass",
+    srcs = ["cass/cass.c"],
+    out = "sched-cass.ko",
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
+)
+
+ddk_module(
+    name = "sched_wlt",
+    srcs = ["wlt/wlt.c"],
+    out = "sched-wlt.ko",
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
+)
+
+kernel_module_group(
+    name = "redwood_modules",
+    srcs = [
+        ":bt_fm_slim",
+        ":btpower",
+        ":frpc_adsprpc",
+        ":ioncompat",
+        ":mi_thermal",
+        ":msm_vidc",
+        ":sched_cass",
+        ":sched_wlt",
+        ":subsys_compat",
+        ":usbrole",
+        ":xiaomi_fp",
+        ":xiaomi_touch",
+    ],
+)
