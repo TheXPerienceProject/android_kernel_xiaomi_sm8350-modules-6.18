@@ -3,7 +3,7 @@ load("//build/kernel/kleaf:kernel.bzl", "ddk_module")
 
 def define_sch(target, variant):
     kernel_build_variant = "{}_{}".format(target, variant)
-    include_base = "../../../{}".format(native.package_name())
+    include_base = "../../../../{}".format(native.package_name())
 
     deps_sch = ["//vendor/xiaomi/sm8350-kernel:all_headers"]
 

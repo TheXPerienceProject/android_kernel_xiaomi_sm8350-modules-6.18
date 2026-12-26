@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0
 
-load("//build/kernel/kleaf:kernel.bzl", "kernel_module", "kernel_module_group")
+load("//build/kernel/kleaf:kernel.bzl", "ddk_module", "kernel_module_group")
 
 package(
     default_visibility = [
@@ -8,50 +8,50 @@ package(
     ],
 )
 
-kernel_module(
+ddk_module(
     name = "snd_soc_tfa98xx",
-    srcs = glob([
-        "speaker/Kbuild",
-        "speaker/src/*.c",
-        "speaker/inc/*.h",
-    ]),
-    outs = ["speaker/snd-soc-tfa98xx.ko"],
+    srcs = [
+        "speaker/src/tfa98xx.c",
+        "speaker/src/tfa_container.c",
+        "speaker/src/tfa_dsp.c",
+        "speaker/src/tfa_init.c",
+    ] + glob(["speaker/inc/*.h"]),
+    out = "snd-soc-tfa98xx.ko",
+    copts = [
+        "-DCONFIG_SND_SOC_TFA98XX=1",
+        "-Wno-unused-function",
+        "-Wno-unused-variable",
+    ],
+    includes = ["speaker/inc"],
     kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
-    makefile = ["speaker/Kbuild"],
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
 )
 
-kernel_module(
+ddk_module(
     name = "aw8624_haptic",
-    srcs = glob([
-        "haptics/Kbuild",
-        "haptics/*.c",
-        "haptics/*.h",
-    ]),
-    outs = ["haptics/aw8624-haptic.ko"],
+    srcs = [
+        "haptics/aw8624.c",
+    ] + glob(["haptics/*.h"]),
+    out = "aw8624-haptic.ko",
+    includes = ["haptics"],
     kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
-    makefile = ["haptics/Kbuild"],
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
 )
 
-kernel_module(
+ddk_module(
     name = "ashmem_compat",
-    srcs = glob([
-        "ashmem_compat/Kbuild",
-        "ashmem_compat/*.c",
-    ]),
-    outs = ["ashmem_compat/ashmem_compat.ko"],
+    srcs = ["ashmem_compat/ashmem_compat.c"],
+    out = "ashmem_compat.ko",
     kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
-    makefile = ["ashmem_compat/Kbuild"],
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
 )
 
-kernel_module(
+ddk_module(
     name = "fpc1020_tee",
-    srcs = glob([
-        "fingerprint/Kbuild",
-        "fingerprint/*.c",
-    ]),
-    outs = ["fingerprint/fpc1020_tee.ko"],
+    srcs = ["fingerprint/fpc1020_tee.c"],
+    out = "fpc1020_tee.ko",
     kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
-    makefile = ["fingerprint/Kbuild"],
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
 )
 
 kernel_module_group(

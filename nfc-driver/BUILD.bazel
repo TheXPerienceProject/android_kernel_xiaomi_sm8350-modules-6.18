@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0
 
-load("//build/kernel/kleaf:kernel.bzl", "kernel_module")
+load("//build/kernel/kleaf:kernel.bzl", "ddk_module")
 
 package(
     default_visibility = [
@@ -8,15 +8,20 @@ package(
     ],
 )
 
-kernel_module(
+ddk_module(
     name = "nxp_nci",
-    srcs = glob([
-        "Kbuild",
-        "nfc/*.c",
+    srcs = [
+        "nfc/common.c",
+        "nfc/common_nxp.c",
+        "nfc/common_qcom.c",
+        "nfc/ese_cold_reset.c",
+        "nfc/i2c_drv.c",
+    ] + glob([
         "nfc/*.h",
         "include/**/*.h",
     ]),
-    outs = ["nxp-nci.ko"],
+    out = "nxp-nci.ko",
+    includes = ["include/uapi/linux/nfc"],
     kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
-    makefile = ["Kbuild"],
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
 )

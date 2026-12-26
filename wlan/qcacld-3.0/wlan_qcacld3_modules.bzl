@@ -1990,6 +1990,10 @@ def _define_module_for_target_variant_chipset(target, variant, chipset):
     for i in _fixed_includes:
         copts.append("-include")
         copts.append(i)
+    if target == "lahaina":
+        iglobs.append("configs/grep_defines_lahaina.h")
+        copts.append("-include")
+        copts.append("configs/grep_defines_lahaina.h")
 
     feature_grep_map = [
         {

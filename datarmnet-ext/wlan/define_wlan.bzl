@@ -2,7 +2,7 @@ load("//vendor/xiaomi/sm8350-modules:compat_dist.bzl", "copy_to_dist_dir")
 load("//build/kernel/kleaf:kernel.bzl", "ddk_module")
 def define_wlan(target, variant):
     kernel_build_variant = "{}_{}".format(target, variant)
-    include_base = "../../../{}".format(native.package_name())
+    include_base = "../../../../{}".format(native.package_name())
     deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"]
     kernel_build = "//vendor/xiaomi/sm8350-kernel:{}".format(kernel_build_variant)
     ddk_module(

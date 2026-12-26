@@ -27,5 +27,6 @@ def define_lahaina():
                     "CONFIG_QTI_HFI_CORE",
                     "CONFIG_QCOM_SPEC_SYNC",
                     "CONFIG_MSM_EXT_DISPLAY",
+                    "CONFIG_THERMAL_OF",
                 ],
             )

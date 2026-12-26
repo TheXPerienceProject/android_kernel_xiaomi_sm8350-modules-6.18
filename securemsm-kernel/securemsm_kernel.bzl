@@ -80,7 +80,7 @@ def define_target_variant_modules(target, variant, modules, extra_options = [], 
     if target == "autogvm":
         deps += []
 
-    target_local_defines = ["SMCINVOKE_TRACE_INCLUDE_PATH=../../../{}/smcinvoke/compat".format(native.package_name())]
+    target_local_defines = ["SMCINVOKE_TRACE_INCLUDE_PATH=../../../../{}/smcinvoke/compat".format(native.package_name())]
 
     for config in extra_options:
         target_local_defines.append(config)

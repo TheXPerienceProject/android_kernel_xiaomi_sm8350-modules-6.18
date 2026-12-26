@@ -30,12 +30,14 @@ ddk_headers(
         "include/linux/CTrustedCameraDriver.h",
         "include/linux/trusted_camera_driver.h",
         "include/linux/ctrusted_camera_driver.h",
+        "smcinvoke/si_core_xts/trace_smci.h",
     ]),
     includes = [
         "include",
         "include/linux",
         "linux",
         "include/uapi/linux",
+        "smcinvoke/si_core_xts",
     ],
 )
 

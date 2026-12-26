@@ -3,7 +3,7 @@ load("//build/kernel/kleaf:kernel.bzl", "ddk_module")
 
 def define_perf(target, variant):
     kernel_build_variant = "{}_{}".format(target, variant)
-    include_base = "../../../{}".format(native.package_name())
+    include_base = "../../../../{}".format(native.package_name())
 
     deps_perf = ["//vendor/xiaomi/sm8350-kernel:all_headers"]
 
