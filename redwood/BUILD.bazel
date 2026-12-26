@@ -70,10 +70,7 @@ ddk_module(
 
 ddk_module(
     name = "mi_thermal",
-    srcs = glob([
-        "mithermal/*.c",
-        "mithermal/*.h",
-    ]),
+    srcs = ["mithermal/mi_thermal.c"],
     out = "mi_thermal.ko",
     kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
     deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
