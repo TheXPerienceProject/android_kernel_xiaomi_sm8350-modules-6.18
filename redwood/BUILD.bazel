@@ -162,7 +162,10 @@ ddk_module(
     srcs = ["cass/cass.c"],
     out = "sched-cass.ko",
     kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
-    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
+    deps = [
+        "//vendor/xiaomi/sm8350-kernel:all_headers",
+        "//vendor/xiaomi/sm8350-kernel:sched_internal_headers",
+    ],
 )
 
 ddk_module(
@@ -170,7 +173,10 @@ ddk_module(
     srcs = ["wlt/wlt.c"],
     out = "sched-wlt.ko",
     kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
-    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"],
+    deps = [
+        "//vendor/xiaomi/sm8350-kernel:all_headers",
+        "//vendor/xiaomi/sm8350-kernel:sched_internal_headers",
+    ],
 )
 
 kernel_module_group(
