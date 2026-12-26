@@ -166,3 +166,6 @@ define_shikravm()
 
 load(":targets/malabar.bzl", "define_malabar")
 define_malabar()
+
+load(":targets/lahaina.bzl", "define_lahaina")
+define_lahaina()

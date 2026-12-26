@@ -5,6 +5,7 @@ targets = [
     "art16k",
     "canoe",
     "gen3auto",
+    "lahaina",
     "malabar",
     "monaco",
     "niobe",
