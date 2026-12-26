@@ -158,6 +158,40 @@ ddk_module(
 )
 
 ddk_module(
+    name = "goodix_berlin_core",
+    srcs = [
+        "touch/goodix_berlin.h",
+        "touch/goodix_berlin_core.c",
+        "xiaomitouch/xiaomi_touch.h",
+    ],
+    out = "goodix_berlin_core.ko",
+    includes = [
+        "touch",
+        "xiaomitouch",
+    ],
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    deps = [
+        ":xiaomi_touch",
+        "//vendor/xiaomi/sm8350-kernel:all_headers",
+    ],
+)
+
+ddk_module(
+    name = "goodix_berlin_spi",
+    srcs = [
+        "touch/goodix_berlin.h",
+        "touch/goodix_berlin_spi.c",
+    ],
+    out = "goodix_berlin_spi.ko",
+    includes = ["touch"],
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    deps = [
+        ":goodix_berlin_core",
+        "//vendor/xiaomi/sm8350-kernel:all_headers",
+    ],
+)
+
+ddk_module(
     name = "sched_cass",
     srcs = ["cass/cass.c"],
     out = "sched-cass.ko",
@@ -185,6 +219,8 @@ kernel_module_group(
         ":bt_fm_slim",
         ":btpower",
         ":frpc_adsprpc",
+        ":goodix_berlin_core",
+        ":goodix_berlin_spi",
         ":ioncompat",
         ":mi_thermal",
         ":msm_vidc",
