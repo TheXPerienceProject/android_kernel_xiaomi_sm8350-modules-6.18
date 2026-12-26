@@ -146,8 +146,8 @@ define_artvm()
 load(":targets/vienna.bzl", "define_vienna")
 define_vienna()
 
-load(":targets/seraph.bzl", "define_seraph")
-define_seraph()
+# load(":targets/seraph.bzl", "define_seraph")
+# define_seraph()
 
 load(":targets/x1p42100.bzl", "define_x1p42100")
 define_x1p42100()

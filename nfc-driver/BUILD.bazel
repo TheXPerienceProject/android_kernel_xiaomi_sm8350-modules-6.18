@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: GPL-2.0
+
+load("//build/kernel/kleaf:kernel.bzl", "kernel_module")
+
+package(
+    default_visibility = [
+        "//visibility:public",
+    ],
+)
+
+kernel_module(
+    name = "nxp_nci",
+    srcs = glob([
+        "Kbuild",
+        "nfc/*.c",
+        "nfc/*.h",
+        "include/**/*.h",
+    ]),
+    outs = ["nxp-nci.ko"],
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    makefile = ["Kbuild"],
+)

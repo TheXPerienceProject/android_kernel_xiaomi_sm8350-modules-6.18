@@ -1,19 +1,13 @@
 load("//build/kernel/kleaf:kernel.bzl", "ddk_module")
-load("//vendor/qcom/opensource/mm-drivers:target_variants.bzl", "get_all_variants")
+load("//vendor/xiaomi/sm8350-modules/mm-drivers:target_variants.bzl", "get_all_variants")
 load("@rules_pkg//pkg:install.bzl", "pkg_install")
 load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
 
 def _define_module(target, variant):
     tv = "{}_{}".format(target, variant)
 
-    deps = select({
-        "//build/qcom_build_extensions:qtisocrepo_true": ["//soc-repo:all_headers"],
-        "//build/qcom_build_extensions:qtisocrepo_false": ["//msm-kernel:all_headers"],
-    })
-    kernel_build = select({
-        "//build/qcom_build_extensions:qtisocrepo_true": "//soc-repo:{}_base_kernel".format(tv),
-        "//build/qcom_build_extensions:qtisocrepo_false": "//msm-kernel:{}".format(tv),
-    })
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"]
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:{}".format(tv)
 
     ddk_module(
         name = "{}_sync_fence".format(tv),
@@ -22,7 +16,7 @@ def _define_module(target, variant):
         kconfig = "Kconfig",
         defconfig = "defconfig",
         deps = deps + [
-            "//vendor/qcom/opensource/mm-drivers:mm_drivers_headers",
+            "//vendor/xiaomi/sm8350-modules/mm-drivers:mm_drivers_headers",
         ],
         kernel_build = kernel_build,
     )

@@ -1,5 +1,5 @@
 load("//build/kernel/kleaf:kernel.bzl", "ddk_module")
-load("//build/bazel_common_rules/dist:dist.bzl", "copy_to_dist_dir")
+load("//vendor/xiaomi/sm8350-modules:compat_dist.bzl", "copy_to_dist_dir")
 load(":target_variants.bzl", "get_all_variants")
 load(":project_defconfig.bzl", "get_project_defconfig")
 
@@ -8,43 +8,16 @@ def _define_module(target, variant):
     sun_deps = []
     base_deps = []
     deps = []
-    base_deps = select({
-        "//build/kernel/kleaf:socrepo_true": [
+    base_deps = [
             ":camera_headers",
             ":camera_banner",
-            "//soc-repo:all_headers",
-            "//soc-repo:{}/drivers/firmware/qcom/qcom-scm".format(tv),
-            "//soc-repo:{}/drivers/iommu/qcom_iommu_util".format(tv),
-            "//soc-repo:{}/drivers/soc/qcom/mem_buf/mem_buf_dev".format(tv),
-            "//soc-repo:{}/drivers/soc/qcom/crm-v2".format(tv),
-            "//soc-repo:{}/drivers/clk/qcom/clk-qcom".format(tv),
-            "//soc-repo:{}/drivers/soc/qcom/qcom_rpmh".format(tv),
-            "//soc-repo:{}/drivers/soc/qcom/socinfo".format(tv),
-            "//soc-repo:{}/drivers/soc/qcom/llcc-qcom".format(tv),
-            "//soc-repo:{}/drivers/soc/qcom/mdt_loader".format(tv),
-            "//soc-repo:{}/drivers/leds/flash/leds-qcom-flash".format(tv),
-            "//soc-repo:{}/drivers/video/backlight/qcom-spmi-wled".format(tv),
-        ],
-        "//build/kernel/kleaf:socrepo_false": [
-            ":camera_headers",
-            ":camera_banner",
-            "//msm-kernel:all_headers",
-        ],
-    })
+            "//vendor/xiaomi/sm8350-kernel:all_headers",
+        ]
 
     if target == "lahaina":
-        sun_deps += select({
-            "//build/kernel/kleaf:socrepo_true": [
-                "//soc-repo:{}/drivers/soc/qcom/qcom_va_minidump".format(tv),
-                "//soc-repo:{}/drivers/leds/leds-qti-flash".format(tv),
-            ],
-            "//build/kernel/kleaf:socrepo_false": [],
-        })
+        sun_deps += []
 
-    kernel_build = select({
-        "//build/kernel/kleaf:socrepo_true": "//soc-repo:{}_base_kernel".format(tv),
-        "//build/kernel/kleaf:socrepo_false": "//msm-kernel:{}".format(tv),
-    })
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:{}".format(tv)
 
     # Generate the defconfig file dynamically
     native.genrule(
@@ -61,13 +34,13 @@ def _define_module(target, variant):
 
     if target == "pineapple":
         deps.extend([
-            "//vendor/qcom/opensource/synx-kernel:synx_headers",
-            "//vendor/qcom/opensource/synx-kernel:{}_modules".format(tv),
-            "//vendor/qcom/opensource/securemsm-kernel:smcinvoke_kernel_headers",
-            "//vendor/qcom/opensource/securemsm-kernel:smmu_proxy_headers",
-            "//vendor/qcom/opensource/securemsm-kernel:{}_smcinvoke_dlkm".format(tv),
-            "//vendor/qcom/opensource/securemsm-kernel:{}_smmu_proxy_dlkm".format(tv),
-            "//vendor/qcom/opensource/mmrm-driver:{}_mmrm_driver".format(tv),
+            "//vendor/xiaomi/sm8350-modules/synx-kernel:synx_headers",
+            "//vendor/xiaomi/sm8350-modules/synx-kernel:{}_modules".format(tv),
+            "//vendor/xiaomi/sm8350-modules/securemsm-kernel:smcinvoke_kernel_headers",
+            "//vendor/xiaomi/sm8350-modules/securemsm-kernel:smmu_proxy_headers",
+            "//vendor/xiaomi/sm8350-modules/securemsm-kernel:{}_smcinvoke_dlkm".format(tv),
+            "//vendor/xiaomi/sm8350-modules/securemsm-kernel:{}_smmu_proxy_dlkm".format(tv),
+            "//vendor/xiaomi/sm8350-modules/mmrm-driver:{}_mmrm_driver".format(tv),
         ])
 
     if target == "lahaina": deps.extend([])

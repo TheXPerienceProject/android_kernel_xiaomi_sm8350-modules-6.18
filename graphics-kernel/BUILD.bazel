@@ -1,3 +1,5 @@
 load(":build/kgsl_defs.bzl", "define_target_modules")
 
+package(default_visibility = ["//visibility:public"])
+
 define_target_modules()

@@ -24,7 +24,7 @@ ddk_headers(
 	"include/uapi/**/*.h",
 	"include/uapi/**/**/**/*.h",
 	"include/**/**/**/**/*.h"
-    ]),
+    ], allow_empty = True),
     includes = ["include", "include/uapi", "include/uapi/audio"]
 )
 ddk_headers(
@@ -35,7 +35,7 @@ ddk_headers(
         "dsp/**/*.h",
         "ipc/**/*.h",
         "soc/**/*.h"
-    ])
+    ], allow_empty = True)
 )
 ddk_headers(
     name = "audio_configs",

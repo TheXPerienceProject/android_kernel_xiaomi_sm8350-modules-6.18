@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: GPL-2.0
+
+load("//build/kernel/kleaf:kernel.bzl", "kernel_module", "kernel_module_group")
+
+package(
+    default_visibility = [
+        "//visibility:public",
+    ],
+)
+
+kernel_module(
+    name = "snd_soc_tfa98xx",
+    srcs = glob([
+        "speaker/Kbuild",
+        "speaker/src/*.c",
+        "speaker/inc/*.h",
+    ]),
+    outs = ["speaker/snd-soc-tfa98xx.ko"],
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    makefile = ["speaker/Kbuild"],
+)
+
+kernel_module(
+    name = "aw8624_haptic",
+    srcs = glob([
+        "haptics/Kbuild",
+        "haptics/*.c",
+        "haptics/*.h",
+    ]),
+    outs = ["haptics/aw8624-haptic.ko"],
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    makefile = ["haptics/Kbuild"],
+)
+
+kernel_module(
+    name = "ashmem_compat",
+    srcs = glob([
+        "ashmem_compat/Kbuild",
+        "ashmem_compat/*.c",
+    ]),
+    outs = ["ashmem_compat/ashmem_compat.ko"],
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    makefile = ["ashmem_compat/Kbuild"],
+)
+
+kernel_module(
+    name = "fpc1020_tee",
+    srcs = glob([
+        "fingerprint/Kbuild",
+        "fingerprint/*.c",
+    ]),
+    outs = ["fingerprint/fpc1020_tee.ko"],
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:sm8350",
+    makefile = ["fingerprint/Kbuild"],
+)
+
+kernel_module_group(
+    name = "lisa_modules",
+    srcs = [
+        ":ashmem_compat",
+        ":aw8624_haptic",
+        ":fpc1020_tee",
+        ":snd_soc_tfa98xx",
+    ],
+)

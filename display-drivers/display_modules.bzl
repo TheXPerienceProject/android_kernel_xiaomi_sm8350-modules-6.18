@@ -264,29 +264,29 @@ module_entry(
     # Configs are handled by config_options = []
     config_deps = {
         "CONFIG_QTI_HW_FENCE": [
-            "//vendor/qcom/opensource/mm-drivers/hw_fence:%b_msm_hw_fence",
-            "//vendor/qcom/opensource/synx-kernel:%b_modules",
-            "//vendor/qcom/opensource/synx-kernel:synx_headers",
+            "//vendor/xiaomi/sm8350-modules/mm-drivers/hw_fence:%b_msm_hw_fence",
+            "//vendor/xiaomi/sm8350-modules/synx-kernel:%b_modules",
+            "//vendor/xiaomi/sm8350-modules/synx-kernel:synx_headers",
         ],
         "CONFIG_QCOM_SPEC_SYNC": [
-            "//vendor/qcom/opensource/mm-drivers/sync_fence:%b_sync_fence",
+            "//vendor/xiaomi/sm8350-modules/mm-drivers/sync_fence:%b_sync_fence",
         ],
         "CONFIG_MSM_EXT_DISPLAY": [
-            "//vendor/qcom/opensource/mm-drivers/msm_ext_display:%b_msm_ext_display",
+            "//vendor/xiaomi/sm8350-modules/mm-drivers/msm_ext_display:%b_msm_ext_display",
         ],
         "CONFIG_HDCP_QSEECOM": [
-            "//vendor/qcom/opensource/securemsm-kernel:%b_hdcp_qseecom_dlkm",
+            "//vendor/xiaomi/sm8350-modules/securemsm-kernel:%b_hdcp_qseecom_dlkm",
         ],
         "CONFIG_MSM_MMRM": [
-            "//vendor/qcom/opensource/mmrm-driver:%b_mmrm_driver",
+            "//vendor/xiaomi/sm8350-modules/mmrm-driver:%b_mmrm_driver",
         ],
         "CONFIG_SMMU_PROXY": [
-            "//vendor/qcom/opensource/securemsm-kernel:%b_smmu_proxy_dlkm",
-            "//vendor/qcom/opensource/securemsm-kernel:smmu_proxy_headers",
+            "//vendor/xiaomi/sm8350-modules/securemsm-kernel:%b_smmu_proxy_dlkm",
+            "//vendor/xiaomi/sm8350-modules/securemsm-kernel:smmu_proxy_headers",
         ],
         "CONFIG_QTI_HFI_CORE": [
-            "//vendor/qcom/opensource/mm-drivers/hfi_core:%b_msm_hfi_core",
-            "//vendor/qcom/opensource/mm-drivers/hfi_core:hfi_core_headers"
+            "//vendor/xiaomi/sm8350-modules/mm-drivers/hfi_core:%b_msm_hfi_core",
+            "//vendor/xiaomi/sm8350-modules/mm-drivers/hfi_core:hfi_core_headers"
         ],
     },
 )
@@ -303,7 +303,7 @@ module_entry(
     },
     config_deps = {
         "CONFIG_MSM_EXT_DISPLAY": [
-            "//vendor/qcom/opensource/mm-drivers/msm_ext_display:%b_msm_ext_display",
+            "//vendor/xiaomi/sm8350-modules/mm-drivers/msm_ext_display:%b_msm_ext_display",
         ],
     },
 )

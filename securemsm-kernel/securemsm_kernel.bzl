@@ -8,7 +8,7 @@ load(
     "securemsm_modules",
     "securemsm_modules_by_config",
 )
-load("//build/bazel_common_rules/dist:dist.bzl", "copy_to_dist_dir")
+load("//vendor/xiaomi/sm8350-modules:compat_dist.bzl", "copy_to_dist_dir")
 
 def _replace_formatting_codes(target, variant, s):
     kernel_build = "{}_{}".format(target, variant)
@@ -54,7 +54,7 @@ def _get_module_srcs(target, variant, module, options):
     for option in module["config_srcs"]:
         srcs.extend(module["config_srcs"][option].get(option in options, []))
 
-    globbed_srcs = native.glob(["{}{}".format(module_path, _replace_formatting_codes(target, variant, src)) for src in srcs])
+    globbed_srcs = native.glob(["{}{}".format(module_path, _replace_formatting_codes(target, variant, src)) for src in srcs], allow_empty = True)
 
     if not globbed_srcs:
         _console_print(target, variant, module["name"], "WARNING: Module has no sources attached!")
@@ -69,46 +69,16 @@ def define_target_variant_modules(target, variant, modules, extra_options = [], 
     modules = [securemsm_modules[module_name] for module_name in modules]
     tv = "{}_{}".format(target, variant)
 
-    deps = select({
-        "//build/kernel/kleaf:socrepo_true": [
-            "//soc-repo:all_headers",
-            "//soc-repo:{}/drivers/soc/qcom/mem_buf/mem_buf".format(kernel_build_variant),
-            "//soc-repo:{}/drivers/soc/qcom/mem_buf/mem_buf_dev".format(kernel_build_variant),
-            "//soc-repo:{}/drivers/firmware/qcom/qcom-scm".format(kernel_build_variant),
-            "//soc-repo:{}/drivers/firmware/qcom/si_core/si_core_module".format(kernel_build_variant),
-            "//soc-repo:{}/drivers/iommu/qcom_iommu_util".format(kernel_build_variant),
-            "//soc-repo:{}/drivers/virt/gunyah/gh_msgq".format(kernel_build_variant),
-            "//soc-repo:{}/drivers/dma-buf/heaps/qcom_dma_heaps".format(kernel_build_variant),
-        ],
-        "//build/kernel/kleaf:socrepo_false": ["//msm-kernel:all_headers"],
-    })
-    kernel_build = select({
-        "//build/kernel/kleaf:socrepo_true": "//soc-repo:{}_base_kernel".format(tv),
-        "//build/kernel/kleaf:socrepo_false": "//msm-kernel:{}".format(tv),
-    })
+    deps = ["//vendor/xiaomi/sm8350-kernel:all_headers"]
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:{}".format(tv)
     if not vm_target or target == "alor-le" or target == "bengal-le":
-        deps += select({
-            "//build/kernel/kleaf:socrepo_true": [
-                "//soc-repo:{}/drivers/soc/qcom/sps/sps_drv".format(kernel_build_variant),
-            ],
-            "//build/kernel/kleaf:socrepo_false": [],
-        })
+        deps += []
     qseecom_proxy_targets = ["sun", "canoe", "vienna", "qcs610", "monaco", "alor-le", "malabar", "seraph", "vienna-le", "bengal", "shikra", "lahaina", "bengal-le", "waipio"]
     if target in qseecom_proxy_targets:
-        deps += select({
-            "//build/kernel/kleaf:socrepo_true": [
-                "//soc-repo:{}/drivers/misc/qseecom_proxy".format(kernel_build_variant),
-            ],
-            "//build/kernel/kleaf:socrepo_false": [],
-        })
+        deps += []
 
     if target == "autogvm":
-        deps += select({
-            "//build/kernel/kleaf:socrepo_true": [
-                "//soc-repo:{}/drivers/soc/qcom/hab/msm_hab".format(kernel_build_variant),
-            ],
-            "//build/kernel/kleaf:socrepo_false": [],
-        })
+        deps += []
 
     target_local_defines = ["SMCINVOKE_TRACE_INCLUDE_PATH=../../../{}/smcinvoke/compat".format(native.package_name())]
 

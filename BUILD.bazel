@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0
+
+package(
+    default_visibility = [
+        "//visibility:public",
+    ],
+)
+
+exports_files([
+    "compat_dist.bzl",
+])

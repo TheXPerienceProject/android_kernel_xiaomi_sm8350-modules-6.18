@@ -1,6 +1,8 @@
 load(":define_wlan.bzl", "define_wlan")
 load("//build/kernel/kleaf:kernel.bzl", "ddk_headers", "ddk_module")
 
+package(default_visibility = ["//visibility:public"])
+
 define_wlan("sun", "consolidate")
 define_wlan("sun", "perf")
 
@@ -29,7 +31,7 @@ ddk_headers(
     name = "rmnet_wlan_include_headers",
     hdrs = glob([
         "include/linux/*.h",
-    ]),
+    ], allow_empty = True),
     includes = [
         "include",
         "include/linux",
@@ -40,7 +42,7 @@ ddk_headers(
     name = "rmnet_wlan_uapi_include_headers",
     hdrs = glob([
         "include/uapi/linux/*.h",
-    ]),
+    ], allow_empty = True),
     includes = [
         "include/uapi",
     ],

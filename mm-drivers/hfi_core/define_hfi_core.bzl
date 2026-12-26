@@ -1,28 +1,16 @@
 load("//build/kernel/kleaf:kernel.bzl", "ddk_module")
-load("//vendor/qcom/opensource/mm-drivers:target_variants.bzl", "get_all_variants", "targets", "get_16k_tv", "target_16k")
+load("//vendor/xiaomi/sm8350-modules/mm-drivers:target_variants.bzl", "get_all_variants", "targets", "get_16k_tv", "target_16k")
 load("@rules_pkg//pkg:install.bzl", "pkg_install")
 load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
 
 def _define_module(target, variant):
     tv = "{}_{}".format(target, variant)
 
-    deps = select({
-        "//build/qcom_build_extensions:qtisocrepo_true": [
-            "//soc-repo:all_headers",
-            "//soc-repo:{}/drivers/firmware/qcom/qcom-scm".format(tv),
-            "//soc-repo:{}/drivers/soc/qcom/mdt_loader".format(tv),
-            "//soc-repo:{}/drivers/soc/qcom/smem".format(tv),
-            "//soc-repo:{}/drivers/soc/qcom/qcom_va_minidump".format(tv),
-        ],
-        "//build/qcom_build_extensions:qtisocrepo_false": [
-            "//msm-kernel:all_headers",
-        ],
-    })
+    deps = [
+            "//vendor/xiaomi/sm8350-kernel:all_headers",
+        ]
 
-    kernel_build = select({
-        "//build/qcom_build_extensions:qtisocrepo_true": "//soc-repo:{}_base_kernel".format(tv),
-        "//build/qcom_build_extensions:qtisocrepo_false": "//msm-kernel:{}".format(tv),
-    })
+    kernel_build = "//vendor/xiaomi/sm8350-kernel:{}".format(tv)
 
     # some targets do not have synx available, accordingly disable hw-fence and avoid dependency
     if target in ["canoe-tuivm", "canoe-oemvm"]:
@@ -53,7 +41,7 @@ def _define_module(target, variant):
         defconfig = target_config,
         kconfig = "Kconfig",
         deps = deps + [
-            "//vendor/qcom/opensource/mm-drivers:mm_drivers_headers",
+            "//vendor/xiaomi/sm8350-modules/mm-drivers:mm_drivers_headers",
         ],
         kernel_build = kernel_build,
     )
