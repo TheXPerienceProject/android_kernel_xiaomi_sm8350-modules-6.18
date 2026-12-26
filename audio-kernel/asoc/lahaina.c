@@ -4881,9 +4881,20 @@ static int lahaina_tdm_snd_hw_params(struct snd_pcm_substream *substream,
 		return -EINVAL;
 	}
 
-	/* redwood: the aw88261 amps run a 2-slot, 32-bit TDM frame */
-	if (slots == TDM_MAX_SLOTS)
-		slots = 2;
+	/* redwood: the aw88261 amps run a 2-slot, 32-bit TDM frame.
+	 * lisa: the tfa98xx smartPAs expect a 4-slot, 32-bit TDM frame.
+	 */
+	if (slots == TDM_MAX_SLOTS) {
+		struct device_node *tfa_np =
+			of_find_compatible_node(NULL, NULL, "tfa,tfa98xx");
+
+		if (tfa_np) {
+			of_node_put(tfa_np);
+			slots = TDM_MAX_SLOTS / 2;
+		} else {
+			slots = 2;
+		}
+	}
 
 	/* RX or TX */
 	path_dir = cpu_dai->id % MAX_PATH;
