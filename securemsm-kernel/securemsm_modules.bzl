@@ -68,8 +68,7 @@ register_securemsm_module(
         "qseecom_32bit_impl.c"
     ],
     deps = [":qseecom_kernel_headers"],
-    #srcs = ["config/sec-kernel_defconfig_qseecom.h"],
-    #copts = ["-include", "config/sec-kernel_defconfig_qseecom.h"],
+    copts = ["-DCONFIG_QSEECOM=1"],
 )
 
 register_securemsm_module(
