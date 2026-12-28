@@ -56,6 +56,7 @@
 #define GOODIX_BERLIN_GESTURE_SINGLE_TAP	0x4c
 
 #define GOODIX_BERLIN_CMD_GESTURE		0xa6
+#define GOODIX_BERLIN_CMD_GESTURE_GT9897	0x12
 #define GOODIX_BERLIN_CMD_GAME_ON		0x17
 #define GOODIX_BERLIN_CMD_GAME_OFF		0x18
 #define GOODIX_BERLIN_CMD_PALM			0x70
@@ -620,6 +621,14 @@ static int goodix_berlin_arm_gesture_locked(struct goodix_berlin_core *cd)
 	bool aod = goodix_berlin_gesture_aod_active(cd);
 	u8 data[2];
 
+	if (of_device_is_compatible(cd->dev->of_node, "goodix,gt9897")) {
+		data[0] = cd->dt2w ? 1 : 0;
+		data[1] = aod ? 1 : 0;
+		return goodix_berlin_send_cmd(cd,
+					      GOODIX_BERLIN_CMD_GESTURE_GT9897,
+					      data, sizeof(data));
+	}
+
 	if (cd->dt2w && aod) {
 		data[0] = 0x00;
 		data[1] = 0x00;
@@ -1084,6 +1093,7 @@ static void goodix_berlin_gesture_irq(struct goodix_berlin_core *cd)
 	}
 
 	if (key) {
+		pm_wakeup_event(cd->dev, 500);
 		input_report_key(cd->input_dev, key, 1);
 		input_sync(cd->input_dev);
 		input_report_key(cd->input_dev, key, 0);
@@ -1486,6 +1496,7 @@ int goodix_berlin_probe(struct device *dev, int irq, const struct input_id *id,
 	}
 
 	dev_set_drvdata(dev, cd);
+	device_init_wakeup(dev, true);
 
 	mutex_init(&cd->dt2w_lock);
 	goodix_berlin_init_touchmode(cd);
