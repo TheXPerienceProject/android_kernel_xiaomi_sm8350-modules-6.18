@@ -7435,9 +7435,11 @@ static int msm_populate_dai_link_component_of_node(
 					     "asoc-codec-names",
 					     "aw88261-l") < 0) {
 			struct device_node *tfa_np = NULL;
+			static char tfa_dai_names[4][32];
 			int tfa_idx = 1;
 
 			while (tfa_idx < dai_link[i].num_codecs &&
+			       (tfa_idx - 1) < ARRAY_SIZE(tfa_dai_names) &&
 			       (tfa_np = of_find_compatible_node(tfa_np, NULL,
 								 "tfa,tfa98xx"))) {
 				struct i2c_client *tfa_cl;
@@ -7450,11 +7452,13 @@ static int msm_populate_dai_link_component_of_node(
 				dai_link[i].codecs[tfa_idx].of_node =
 					of_node_get(tfa_np);
 				dai_link[i].codecs[tfa_idx].name = NULL;
+				scnprintf(tfa_dai_names[tfa_idx - 1],
+					  sizeof(tfa_dai_names[0]),
+					  "tfa98xx-aif-%d-%x",
+					  tfa_cl->adapter->nr,
+					  tfa_cl->addr);
 				dai_link[i].codecs[tfa_idx].dai_name =
-					devm_kasprintf(cdev, GFP_KERNEL,
-						       "tfa98xx-aif-%d-%x",
-						       tfa_cl->adapter->nr,
-						       tfa_cl->addr);
+					tfa_dai_names[tfa_idx - 1];
 				put_device(&tfa_cl->dev);
 				tfa_idx++;
 			}
