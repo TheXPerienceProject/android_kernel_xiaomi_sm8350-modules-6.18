@@ -430,6 +430,15 @@ static void dsi_phy_hw_dphy_enable(struct dsi_phy_hw *phy,
 	if (cfg->phy_voltage)
 		vreg_ctrl_0 = cfg->phy_voltage;
 
+	/* a panel that needs custom HS TX drive strength names it in its DT */
+	if (cfg->clk_strength) {
+		if (phy->version >= DSI_PHY_VERSION_4_2)
+			glbl_str_swi_cal_sel_ctrl = less_than_1500_mhz ? 0x03 : 0x00;
+		else if (phy->version == DSI_PHY_VERSION_4_1)
+			glbl_str_swi_cal_sel_ctrl = 0x01;
+		glbl_hstx_str_ctrl_0 = cfg->clk_strength;
+	}
+
 	split_link_enabled = cfg->split_link.enabled;
 	lanes_per_sublink = cfg->split_link.lanes_per_sublink;
 	/* de-assert digital and pll power down */

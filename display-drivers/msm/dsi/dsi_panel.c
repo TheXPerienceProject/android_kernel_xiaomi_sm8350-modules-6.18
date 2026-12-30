@@ -1533,6 +1533,13 @@ static int dsi_panel_parse_misc_host_config(struct dsi_host_common_cfg *host,
 		DSI_DEBUG("[%s] phy_voltage = 0x%x\n", name, val);
 	}
 
+	val = 0;
+	rc = utils->read_u32(utils->data, "qcom,mdss-dsi-clk-strength", &val);
+	if (!rc) {
+		host->clk_strength = val;
+		DSI_DEBUG("[%s] clk_strength = 0x%x\n", name, val);
+	}
+
 	return 0;
 }
 

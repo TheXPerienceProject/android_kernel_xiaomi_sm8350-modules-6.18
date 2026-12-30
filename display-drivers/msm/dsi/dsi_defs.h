@@ -644,6 +644,7 @@ struct dsi_split_link_config {
  *			 DSI command will be sent by the HW.
  * @skip_pps_update:	 Skip sending pps command.
  * @phy_voltage:         PHY regulator voltage code set by the panel, 0 for the default.
+ * @clk_strength:        PHY HS TX drive strength override, 0 for the default.
  */
 struct dsi_host_common_cfg {
 	enum dsi_pixel_format dst_format;
@@ -676,6 +677,7 @@ struct dsi_host_common_cfg {
 	u32 dma_sched_window;
 	bool skip_pps_update;
 	u32 phy_voltage;
+	u32 clk_strength;
 };
 
 /**

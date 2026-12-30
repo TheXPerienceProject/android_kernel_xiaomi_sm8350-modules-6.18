@@ -132,6 +132,7 @@ struct dsi_phy_per_lane_cfgs {
  * @bit_clk_rate_hz: DSI bit clk rate in HZ.
  * @split_link:       DSI split link config data.
  * @phy_voltage:      PHY regulator voltage code, 0 for the default.
+ * @clk_strength:     PHY HS TX drive strength override, 0 for the default.
  */
 struct dsi_phy_cfg {
 	struct dsi_phy_per_lane_cfgs lanecfg;
@@ -147,6 +148,7 @@ struct dsi_phy_cfg {
 	struct dsi_split_link_config split_link;
 	u32 data_lanes;
 	u32 phy_voltage;
+	u32 clk_strength;
 };
 
 struct dsi_phy_hw;
