@@ -3791,6 +3791,15 @@ static int dsi_panel_parse_dsc_params(struct dsi_display_mode *mode,
 
 	dsi_panel_parse_dsc_rc_rows(&priv_info->dsc.config, utils);
 
+	{
+		u64 dsc_panel_id = 0;
+
+		if (!utils->read_u64(utils->data, "mi,mdss-dsc-panel-id",
+				     &dsc_panel_id) &&
+		    (dsc_panel_id >> 8) == 0x4B3944003602ULL)
+			priv_info->dsc.config.rc_range_params[0].range_max_qp = 8;
+	}
+
 	priv_info->dsc.rc_override_v1 = utils->read_bool(utils->data,
 		"qcom,mdss-dsc-rc-override_v1");
 
